@@ -68,12 +68,24 @@ them as decisions and resolve the rollout blockers before production.
   `max(0, planned - executed) / planned * 100`; show “No tests due yet” when
   planned is zero, and apply the specified on-track (≤10%), at-risk (>10% and
   ≤20%), and off-track (>20%) bands.
-- [ ] Implement the critical release gate using the latest CI/CD run per
-  critical test case; treat Fail, Flaky, Blocked, Not Run, or no CI/CD run as
-  a blocker.
-- [ ] Display the gate as “Blocked” if any critical case violates it and
-  “No critical blockers” otherwise; never call a release “Ready” or “On Track”
-  based only on the gate.
+- [ ] Implement the critical release gate with this instruction:
+  - **Input format:** For each test case, use its stable Test Case ID,
+    criticality, and CI/CD execution records. Each execution record must provide
+    its outcome and run timestamp; use the approved tie-break rule when run
+    timestamps are equal.
+  - **Processing steps:** Select the latest CI/CD execution for each critical
+    test case. Mark the case as a blocker when that execution is `Fail`,
+    `Flaky`, `Blocked`, or `Not Run`, or when the case has no CI/CD execution.
+    Ignore earlier executions when determining the current gate result, while
+    retaining them for trends. Then aggregate the critical cases: the gate is
+    blocked if at least one case is a blocker.
+  - **Output format:** Display exactly “Blocked” when one or more critical
+    cases are blockers; otherwise display “No critical blockers.”
+  - **Constraints:** Do not treat non-critical cases or manual executions as
+    gate inputs. Do not infer missing outcomes, execution sources, or
+    criticality. Do not label a release “Ready” or “On Track” based only on
+    this gate; keep coverage, pass rate, and execution pace as separate
+    metrics.
 - [ ] Keep coverage, pass rate, and execution pace visible as separate metrics,
   independent of the critical gate result.
 - [ ] Build KPI cards for coverage, CI pass rate, execution pace, and critical
