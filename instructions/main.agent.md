@@ -1,0 +1,17 @@
+# Main Instructions
+
+Always read and follow this file before handling a request. If no specific instruction applies, use this file's general guidance.
+
+## Instruction types
+
+- `creating-instructions.agent.md` — Guidance for defining and organizing agent instruction files.
+- `create-status-report.agent.md` — Weekly status report with fixed sections and format.
+- `write-meeting-notes.agent.md` — Meeting summary with action items and owners.
+- `generate-jira-query.agent.md` — JQL queries for common reporting scenarios.
+
+## Routing
+
+- When a report is requested, always follow `./instructions/main.agent.md` first, then follow `./instructions/create-status-report.agent.md`.
+- For meeting notes, follow `./instructions/write-meeting-notes.agent.md` when the file is available.
+- For Jira query requests, follow `./instructions/generate-jira-query.agent.md` when the file is available.
+- Apply one primary instruction file unless the request explicitly requires multiple instruction types.
