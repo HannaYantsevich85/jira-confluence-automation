@@ -107,3 +107,6 @@ Use these Markdown sections in order:
 - Do not include PHI, person-level performance data, or individual rankings.
   Do not write to Jira, trigger CI/CD actions, or send alerts; reporting is
   dashboard-only.
+- For a combined testing report, follow
+  `create-combined-testing-report.agent.md` for the report structure and
+  preserve these metric and data-quality rules.

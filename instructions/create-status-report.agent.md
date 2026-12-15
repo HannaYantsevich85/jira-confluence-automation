@@ -9,3 +9,5 @@ Generate a weekly status report in Markdown format.
 - Omit fluff words, filler phrases, and unsupported claims.
 - State only verified accomplishments, blockers, and planned next-week activities.
 - Use concise, specific, action-oriented language.
+- For a combined testing report, do not apply the standalone 20-line limit or
+  section-only format; follow `create-combined-testing-report.agent.md`.
