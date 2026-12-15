@@ -7,6 +7,7 @@ Always read and follow this file before handling a request. If no specific instr
 - `creating-instructions.agent.md` — Guidance for defining and organizing agent instruction files.
 - `create-status-report.agent.md` — Weekly status report with fixed sections and format.
 - `create-automation-report.agent.md` — Per-release test execution report using Jira automation metrics.
+- `create-test-case.agent.md` — Clear, executable test cases with prerequisites, steps, expected results, and pass/fail criteria.
 - `write-meeting-notes.agent.md` — Meeting summary with action items and owners.
 - `generate-jira-query.agent.md` — JQL queries for common reporting scenarios.
 
@@ -19,4 +20,5 @@ Always read and follow this file before handling a request. If no specific instr
   first, then follow `./instructions/create-status-report.agent.md`.
 - For meeting notes, follow `./instructions/write-meeting-notes.agent.md` when the file is available.
 - For Jira query requests, follow `./instructions/generate-jira-query.agent.md` when the file is available.
+- For test case requests, follow `./instructions/create-test-case.agent.md`.
 - Apply one primary instruction file unless the request explicitly requires multiple instruction types.
