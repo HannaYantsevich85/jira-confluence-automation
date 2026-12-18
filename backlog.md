@@ -8,34 +8,34 @@ them as decisions and resolve the rollout blockers before production.
 
 ## Setup
 
-- [ ] Select and configure a Forge CLI-supported Node.js runtime (Node 24 or a
+- [ ] (#1) Select and configure a Forge CLI-supported Node.js runtime (Node 24 or a
   supported 26.x release); verify the CLI, build, and test commands run locally.
-- [ ] Obtain access to the Jira developer space and a test/development Jira
+- [ ] (#15) Obtain access to the Jira developer space and a test/development Jira
   site; identify the authorized Jira app administrator needed for installation
   and deployment.
-- [ ] Scaffold the Forge app with the current `dashboards:widget` module and
+- [ ] (#14) Scaffold the Forge app with the current `dashboards:widget` module and
   establish the repository's build, lint, and test commands.
-- [ ] Confirm the four Jira project keys and the active Fix Versions to include;
+- [ ] (#13) Confirm the four Jira project keys and the active Fix Versions to include;
   record the Fix Version names/IDs and how releases shared across projects are
   matched.
-- [ ] Confirm the test-case and execution issue types and the stable Test Case
+- [ ] (#12) Confirm the test-case and execution issue types and the stable Test Case
   ID field used to link execution records to test cases.
-- [ ] Inventory and confirm Jira field IDs/names and value mappings for
+- [ ] (#20) Inventory and confirm Jira field IDs/names and value mappings for
   `automation_status`, due date, execution outcome, result source, run
   timestamp, run link, sprint, criticality, test level, component, and
   automation framework.
-- [ ] Confirm the exact criticality values that represent the highest-risk
+- [ ] (#11) Confirm the exact criticality values that represent the highest-risk
   `Critical` tier; document the provisional mapping until approved.
-- [ ] Confirm how to select a latest CI/CD run when timestamps tie, and confirm
+- [ ] (#2) Confirm how to select a latest CI/CD run when timestamps tie, and confirm
   that current/latest sprint membership is available for each test case.
-- [ ] Confirm dashboard sharing groups and intended test-issue drill-down
+- [ ] (#3) Confirm dashboard sharing groups and intended test-issue drill-down
   behavior without broadening Jira project access.
-- [ ] Obtain project security/compliance review and confirm permitted data
+- [ ] (#4) Obtain project security/compliance review and confirm permitted data
   retention before production rollout; explicitly prohibit PHI and
   person-level performance reporting.
-- [ ] Keep the pass-rate target unset unless stakeholders approve a value;
+- [ ] (#5) Keep the pass-rate target unset unless stakeholders approve a value;
   record that it is informational and must display “Target not configured.”
-- [ ] Inventory execution-duration data consistency. Do not include duration
+- [ ] (#6) Inventory execution-duration data consistency. Do not include duration
   metrics in the initial release; if the data is consistent and the metric is
   approved, create a separately scoped follow-up.
 
