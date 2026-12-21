@@ -6,6 +6,14 @@ the phases in order, allowing independent tasks to overlap where practical.
 Do not treat unresolved tenant or compliance details as assumptions; record
 them as decisions and resolve the rollout blockers before production.
 
+## Batch Processing Approach
+
+Use **Approach 1** (single request) for small, bounded batches of roughly 3–5
+items; **Approach 2** (iterative rereading) for moderate batches of roughly
+10–15 items where consistency matters more than token cost; and **Approach 3**
+(script automation) for large, repeated, or data-heavy operations that need
+consistent, verifiable results.
+
 ## Setup
 
 - [ ] (#1) Select and configure a Forge CLI-supported Node.js runtime (Node 24 or a
@@ -17,13 +25,13 @@ them as decisions and resolve the rollout blockers before production.
   establish the repository's build, lint, and test commands.
 - [ ] (#13) Confirm the four Jira project keys and the active Fix Versions to include;
   record the Fix Version names/IDs and how releases shared across projects are
-  matched.
+  matched. **(Approach 1)**
 - [ ] (#12) Confirm the test-case and execution issue types and the stable Test Case
-  ID field used to link execution records to test cases.
+  ID field used to link execution records to test cases. **(Approach 1)**
 - [ ] (#20) Inventory and confirm Jira field IDs/names and value mappings for
   `automation_status`, due date, execution outcome, result source, run
   timestamp, run link, sprint, criticality, test level, component, and
-  automation framework.
+  automation framework. **(Approach 2)**
 - [ ] (#11) Confirm the exact criticality values that represent the highest-risk
   `Critical` tier; document the provisional mapping until approved.
 - [ ] (#2) Confirm how to select a latest CI/CD run when timestamps tie, and confirm
@@ -46,29 +54,32 @@ them as decisions and resolve the rollout blockers before production.
   execution source/outcome, timestamp, and run link.
 - [ ] Normalize Jira values and handle missing or unexpected fields explicitly;
   do not infer missing outcomes, sources, criticality, or automation status.
+  **(Approach 3)**
 - [ ] Implement release, project/team, and sprint filtering, with configurable
-  mappings rather than tenant-specific IDs hardcoded in source.
+  mappings rather than tenant-specific IDs hardcoded in source. **(Approach 3)**
 - [ ] Group cases without a sprint under “No sprint”; count a test case once
   using its current/latest sprint membership, not once per historical sprint.
+  **(Approach 3)**
 - [ ] Deduplicate all case-level calculations by Test Case ID while preserving
-  separate execution records for run history and trends.
+  separate execution records for run history and trends. **(Approach 3)**
 - [ ] Implement automation-eligible coverage as
   `Automated / (Automated + Not automated)`; exclude “Not a candidate for
   automation” from this denominator and compare this metric with the 99% target.
+  **(Approach 3)**
 - [ ] Implement the separate all-test ratio as `Automated / all in-scope test
   cases`; include “Not a candidate for automation” in this denominator and do
-  not apply the 99% target to it.
+  not apply the 99% target to it. **(Approach 3)**
 - [ ] Implement CI-only pass rate as `Pass / (Pass + Fail + Flaky)`; exclude
   manual runs, Blocked, and Not Run, report Flaky separately, and show
-  “Target not configured” until an approved target exists.
+  “Target not configured” until an approved target exists. **(Approach 3)**
 - [ ] Implement execution pace using unique eligible cases: planned cases have
   a due date on or before today in `Europe/Warsaw`; executed cases have at
-  least one CI/CD Pass, Fail, or Flaky result.
+  least one CI/CD Pass, Fail, or Flaky result. **(Approach 3)**
 - [ ] Calculate pace as
   `max(0, planned - executed) / planned * 100`; show “No tests due yet” when
   planned is zero, and apply the specified on-track (≤10%), at-risk (>10% and
-  ≤20%), and off-track (>20%) bands.
-- [ ] Implement the critical release gate with this instruction:
+  ≤20%), and off-track (>20%) bands. **(Approach 3)**
+- [ ] Implement the critical release gate with this instruction: **(Approach 3)**
   - **Input format:** For each test case, use its stable Test Case ID,
     criticality, and CI/CD execution records. Each execution record must provide
     its outcome and run timestamp; use the approved tie-break rule when run
@@ -91,12 +102,13 @@ them as decisions and resolve the rollout blockers before production.
 - [ ] Build KPI cards for coverage, CI pass rate, execution pace, and critical
   gate; place the release/team comparison table and trends after the KPI cards.
 - [ ] Add release, project/team, and sprint selectors plus breakdowns by test
-  level, criticality, component, and automation framework.
+  level, criticality, component, and automation framework. **(Approach 3)**
 - [ ] Add release-to-date trends and a selectable 30-day view using execution
   history; ensure repeated runs contribute to history but do not inflate case
-  counts.
+  counts. **(Approach 3)**
 - [ ] Present manual execution results, if included, separately from
   automation KPIs; never let them change coverage, pass rate, or pace.
+  **(Approach 3)**
 - [ ] Provide clear loading, empty, stale-data, and error states without
   presenting failed or incomplete Jira queries as successful metric results.
 
@@ -104,12 +116,12 @@ them as decisions and resolve the rollout blockers before production.
 
 - [ ] Implement a read-only Forge resolver that retrieves test cases and
   execution records from the configured Jira projects and calculates the
-  dashboard data.
+  dashboard data. **(Approach 3)**
 - [ ] Use Forge Jira authorization and the minimum read-only permissions
   required; ensure each request respects the viewing user's project access.
 - [ ] Query only configured projects and selected active Fix Versions; handle
   Jira pagination and expected API limits for approximately 1,000 test cases
-  plus execution history.
+  plus execution history. **(Approach 3)**
 - [ ] Connect the resolver to the Forge dashboard widget and pass selected
   filters through to the resolver without permitting Jira writes or CI/CD
   actions.
@@ -117,11 +129,12 @@ them as decisions and resolve the rollout blockers before production.
   `Europe/Warsaw`, including correct local-day boundaries.
 - [ ] Configure daily Jira data refresh and expose the last successful refresh
   time; ensure refresh failures are visible and do not silently serve
-  success-shaped results.
+  success-shaped results. **(Approach 3)**
 - [ ] Preserve access to execution timestamps and run links for trend display
   and critical-gate diagnosis, subject to Jira permissions.
 - [ ] Validate that trend queries and retention support release-to-date and
   30-day views; do not persist PHI or person-level performance data.
+  **(Approach 3)**
 - [ ] Install the app on the development Jira site with an authorized admin and
   validate configuration against the confirmed project and field mappings.
 
@@ -129,29 +142,33 @@ them as decisions and resolve the rollout blockers before production.
 
 - [ ] Add unit tests for coverage and all-test ratio, including excluded
   automation candidates, zero denominators, and repeated Test Case IDs.
+  **(Approach 3)**
 - [ ] Add unit tests for pass-rate numerator/denominator, Flaky reporting,
-  manual-run exclusion, and exclusion of Blocked and Not Run.
+  manual-run exclusion, and exclusion of Blocked and Not Run. **(Approach 3)**
 - [ ] Add execution-pace tests for unique cases, missing outcomes, manual runs,
   zero planned cases, percentage boundaries at 10% and 20%, and
   `Europe/Warsaw` date boundaries including daylight-saving changes.
+  **(Approach 3)**
 - [ ] Add critical-gate tests for each blocking outcome, no CI run, a passing
   latest run after an earlier failure, and a failing latest run after an
-  earlier pass.
+  earlier pass. **(Approach 3)**
 - [ ] Add filtering and aggregation tests for all four projects, shared Fix
   Versions, team/release comparisons, “No sprint,” and historical sprint
-  deduplication.
+  deduplication. **(Approach 3)**
 - [ ] Test unknown or missing field values and ensure they are surfaced rather
-  than silently counted as passing, automated, or non-critical.
+  than silently counted as passing, automated, or non-critical. **(Approach 3)**
 - [ ] Run resolver integration tests on the development Jira site with
   representative non-PHI data and verify project permission boundaries.
+  **(Approach 3)**
 - [ ] Verify the daily refresh behavior, last-refresh display, refresh failure
   handling, execution links, and both trend windows against Jira history.
+  **(Approach 3)**
 - [ ] Validate the acceptance criteria in `project_spec.md`, including the
   required labels, target behavior, filter combinations, and prohibition on
-  individual rankings.
+  individual rankings. **(Approach 2)**
 - [ ] Exercise the dashboard with approximately 1,000 test cases and realistic
   repeated-run history; check response time, pagination completeness, and
-  useful error reporting.
+  useful error reporting. **(Approach 3)**
 - [ ] Complete security/compliance review and confirm no patient information
   or person-level performance data appears in UI, logs, or persisted data.
 
