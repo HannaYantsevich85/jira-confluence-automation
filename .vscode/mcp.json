@@ -1,0 +1,26 @@
+{
+  "servers": {
+    "basic-tools": {
+      "command": "uv",
+      "args": ["run", "--script", "tools/mcp_echo_server.py"],
+      "cwd": "${workspaceFolder}"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "--read-only",
+        "${workspaceFolder}"
+      ],
+      "cwd": "${workspaceFolder}"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    }
+  }
+}
+
+
+ 

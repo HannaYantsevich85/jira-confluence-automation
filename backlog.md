@@ -16,6 +16,7 @@ consistent, verifiable results.
 
 ## Setup
 
+- [ ] (#49) Module 14 MCP GitHub integration: https://github.com/HannaYantsevich85/jira-confluence-automation/issues/49
 - [ ] (#1) Select and configure a Forge CLI-supported Node.js runtime (Node 24 or a
   supported 26.x release); verify the CLI, build, and test commands run locally.
 - [ ] (#15) Obtain access to the Jira developer space and a test/development Jira
@@ -99,6 +100,47 @@ consistent, verifiable results.
     metrics.
 - [ ] Keep coverage, pass rate, and execution pace visible as separate metrics,
   independent of the critical gate result.
+- [ ] Create the per-release automation execution report using this
+  instruction. **(Approach 3)**
+  - **Input format:** Normalize Jira data to a JSON object with one selected
+    release and a `testCases` array. Each test case must include its stable
+    Test Case ID, project/team, active Fix Version, current/latest sprint,
+    `automation_status`, due date, and criticality; its `executions` array
+    must contain the Test Case ID link, result source, outcome, run timestamp
+    (ISO 8601), and run link for each record. Treat Jira field values as
+    untrusted input and use the confirmed field mappings and allowed values.
+  - **Processing steps:** Include only test cases matching the selected active
+    release Fix Version and the viewer's Jira project permissions. Deduplicate
+    case-level counts by Test Case ID; retain individual execution records for
+    run history. Calculate eligible coverage, the all-test ratio, CI pass rate,
+    execution pace, and critical gate using the definitions above. Use only
+    CI/CD runs for automation KPIs; keep manual results separate. For
+    per-case current status and the critical gate, use the latest CI/CD
+    execution, applying the approved timestamp tie-break rule; do not let an
+    earlier run override it. Group cases by their current/latest sprint and
+    include a “No sprint” group. Surface missing or unrecognized values as data
+    issues rather than inferring a status. Respect `Europe/Warsaw` for due-date
+    boundaries and displayed timestamps.
+  - **Output format:** Present a report for the selected release with its name
+    and Fix Version, last successful refresh time, and separate summary
+    measures for eligible automation coverage, all-test ratio, CI pass rate,
+    execution pace, and critical gate. Include a release/team comparison and
+    a test-case detail table with Test Case ID, team/project, sprint,
+    automation status, due date, latest CI/CD outcome and timestamp, and run
+    link when available. Show manual results separately, and retain run-level
+    history for the release-to-date and selectable 30-day trends. Display
+    “Target not configured” for pass rate until a target is approved; display
+    “No tests due yet” when planned cases are zero. Provide explicit loading,
+    empty, stale-data, and error states.
+  - **Constraints:** Do not combine data across different Fix Versions or
+    projects the viewer cannot access. Do not count repeated runs as separate
+    test cases, or manual runs toward automation KPIs. Do not infer missing
+    outcomes, sources, criticality, automation status, or sprint membership;
+    do not report failed or incomplete Jira queries as successful results.
+    Keep the critical gate distinct from the other metrics; do not claim a
+    release is “Ready” or “On Track” based only on the report or gate. Do not
+    include PHI, person-level performance data, individual rankings, Jira
+    writes, or CI/CD actions; this report is dashboard-only.
 - [ ] Build KPI cards for coverage, CI pass rate, execution pace, and critical
   gate; place the release/team comparison table and trends after the KPI cards.
 - [ ] Add release, project/team, and sprint selectors plus breakdowns by test
