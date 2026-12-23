@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: jira-automation-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jira_automation
+      POSTGRES_USER: jira_automation
+      POSTGRES_PASSWORD: jira_automation
+    ports:
+      - "5432:5432"
+    volumes:
+      - jira_automation_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jira_automation -d jira_automation"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  jira_automation_postgres:

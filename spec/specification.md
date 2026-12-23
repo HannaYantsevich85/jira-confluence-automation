@@ -31,7 +31,7 @@ patient or personal performance information.
    counts.
 4. Respect Jira project permissions and display only data available to the
    signed-in user.
-5. Use one daily refresh of Jira data for the initial release.
+5. Refresh Jira data on dashboard load for the prototype.
 6. Provide release-to-date and selectable 30-day trends.
 7. Keep tenant-specific Jira identifiers configurable.
 
@@ -45,6 +45,20 @@ patient or personal performance information.
 - Defining a pass-rate release target when no approved target exists.
 - Providing execution-duration metrics in the initial release.
 - Publishing the dashboard as a custom public or unauthenticated application.
+- Supporting Confluence content or synchronization.
+- Implementing Express, standalone React/Vite hosting, or PostgreSQL unless a
+  later approved plan requires them.
+- Building a configurable integration administration console.
+- Providing drill-down to individual test issues or people.
+- Supporting execution-duration metrics.
+- Performing live Jira writes or pipeline actions.
+- Implementing manual refresh or on-demand cache rebuild controls.
+- Persisting historical snapshots beyond Jira's available execution history
+  and the prototype's in-memory or Forge Storage cache.
+- Implementing a formal API versioning scheme, external API product, or public
+  integration API.
+- Supporting automated deployment, migration automation, or production rollback
+  tooling beyond documented Forge deployment steps.
 
 ## 4. Users and Scope
 
@@ -97,6 +111,18 @@ The integration must obtain:
 Project keys, Fix Version names or IDs, issue types, field mappings, and
 configuration values must not be hardcoded into application source.
 
+For the prototype:
+
+- Jira project keys and field mappings must be supplied through Forge app
+  configuration or a configuration file.
+- The implementation will support no more than the four configured projects.
+- Test cases and execution records must use one stable Test Case ID field.
+- Execution records must contain an explicit source and timestamp field.
+- Unknown or missing source values are not counted as CI/CD.
+- Jira REST option values must be matched by a case-insensitive configured
+  mapping and must not be assumed to be display labels.
+- No Confluence calls or synchronization are implemented.
+
 ### FR-2: Filters and Views
 
 The dashboard must allow users to filter by:
@@ -113,6 +139,16 @@ Cases without a sprint must appear as `No sprint`.
 
 Each test case must be counted once for the user's current/latest sprint
 membership. Historical sprint views must not double-count a test case.
+
+For the prototype:
+
+- “Latest sprint” means the sprint with the highest Jira sprint ID among
+  currently assigned active or closed sprint memberships.
+- If a case has multiple active memberships, it is displayed once under each
+  matching sprint filter rather than counted twice within the selected view.
+- Historical sprint filters use the current/latest assignment snapshot only.
+- Full historical sprint membership reconstruction is out of scope.
+- A case with no sprint is assigned to `No sprint`.
 
 ### FR-3: KPI Summary
 
@@ -227,6 +263,20 @@ The critical release gate must:
 The system must not label a release `Ready` or `On Track` solely because the
 critical gate is clear.
 
+For the prototype:
+
+- The configured criticality value is matched case-insensitively.
+- The default configured criticality value is `Critical`.
+- Missing or unknown criticality values do not block the gate.
+- If the criticality mapping is missing or invalid, the dashboard displays
+  `Configuration required` instead of calculating the gate.
+- Equal execution timestamps use Jira issue ID ascending as the tie-breaker:
+  the lower issue ID is superseded by the higher issue ID.
+- Missing execution timestamps are excluded from latest-run selection and
+  surface a data-quality warning.
+- The latest CI/CD run is selected from all available Jira execution history,
+  regardless of the 30-day or release-to-date display window.
+
 ### FR-8: Trends and Refresh
 
 The dashboard must provide:
@@ -235,13 +285,30 @@ The dashboard must provide:
 - A selectable 30-day trend window
 - CI execution history from separate execution records
 
-The initial refresh frequency is once daily.
+The initial prototype refreshes Jira data on dashboard load. A scheduled
+once-daily production refresh is out of scope.
 
 The product must not silently display stale data: when the latest refresh
 fails or is incomplete, it must present a visible refresh status or timestamp.
 
 Trend retention is unconfirmed. Before production, confirm the approved
 retention period and whether Jira history supports each requested trend window.
+
+For the prototype:
+
+- Jira is the authoritative source of truth.
+- Data may be cached in Forge Storage or queried on dashboard load.
+- There is no production-grade scheduled cache rebuild.
+- Refresh occurs on dashboard load and may be bounded by Jira query limits.
+- A stale or failed refresh is displayed with the last successful refresh
+  timestamp and `Data may be stale`.
+- Manual refresh controls are out of scope.
+- Partial refreshes are not committed as a complete cache snapshot.
+- Trend history is limited to execution records currently available from Jira
+  and to the available 30-day window.
+- Release-to-date starts at the first configured release start date; if no
+  start date is available, it is out of scope and the UI does not calculate
+  release-to-date trends.
 
 ### FR-9: Comparison Table
 
@@ -300,6 +367,18 @@ Known outcomes:
 Repeated CI runs must not change the test-case count, and they must not inflate
 coverage or execution-pace totals.
 
+For the prototype:
+
+- Test Case ID must be unique within the four-project scope.
+- If duplicate IDs are found across projects, deduplicate by project key plus
+  Test Case ID and surface a configuration warning.
+- Release membership is the current Jira Fix Version assignment.
+- A test case reassigned to another release remains in the release's current
+  membership only and does not inherit earlier release history.
+- Execution records remain linked to the Test Case ID; reassignment of the test
+  case does not change the run link.
+- Historical release reconstruction is out of scope.
+
 ## 7. Data and Metric Rules
 
 ### Deduplication
@@ -309,6 +388,33 @@ coverage or execution-pace totals.
 - Treat execution records as historical run entries.
 - Use latest-run timestamps to determine the critical gate.
 - If timestamps tie, use a deterministic documented order before release.
+
+Prototype decisions:
+
+- Pass rate is calculated from every CI/CD run record within the selected
+  time scope, because the source specification defines pass rate as a run
+  formula.
+- Repeated CI runs therefore contribute to pass-rate numerator and denominator.
+- Daily pass-rate trends recalculate the runs recorded within the selected
+  day.
+- `Blocked` and `Not Run` are excluded from pass-rate and flaky denominators.
+- The exact pass-rate denominator is `Pass + Fail + Flaky`.
+- A pass-rate result is `Not enough data` when the denominator is zero.
+
+Coverage:
+
+- Exactly 99.0% meets the 99% target.
+- Display coverage rounded to one decimal place.
+- Use unrounded values for target comparison.
+- A coverage target result is `Met`, `Not met`, or `No eligible cases`.
+
+Pace:
+
+- Compare exact unrounded values with 10% and 20%.
+- Display percent behind rounded to one decimal place.
+- 10% and 20% are inclusive upper bounds for `On track` and `At risk`.
+- If executed exceeds planned, percent behind is 0% and status is `On track`.
+- If planned is zero, display `No tests due yet`.
 
 ### Time Zone
 
@@ -333,6 +439,23 @@ The dashboard must handle:
 Missing values must not silently count as pass, executed, eligible, or clear.
 Where no safe calculation is possible, display a neutral or unknown state and
 record or surface a data-quality issue.
+
+Prototype behavior:
+
+- Unknown automation status is excluded from eligible coverage and counts as
+  unknown in all-test coverage; it is not counted as not automated.
+- Missing due date is excluded from planned-to-date and included in a missing
+  due-date warning.
+- Missing execution timestamp excludes the run from trend calculations and
+  latest-run selection.
+- Missing Test Case ID excludes the record and adds a data-quality warning.
+- Missing sprint is assigned to `No sprint`.
+- Missing criticality is excluded from the critical gate and reported as
+  unknown criticality.
+- Unknown outcome is excluded from pass-rate and executed-pace calculations
+  and reported as unknown.
+- Metric cards use `Unknown`, `No data`, or `No tests due yet` rather than
+  inferred numeric values.
 
 ## 8. Security and Privacy Requirements
 
@@ -378,6 +501,21 @@ Before deployment, confirm a supported Forge CLI Node.js runtime:
 Deployment and app installation require an authorized Jira app administrator
 and access to the Jira developer environment.
 
+Prototype decisions:
+
+- Forge is the implementation architecture.
+- React/Vite components may be used only through supported Forge UI APIs.
+- Express and PostgreSQL are out of scope.
+- Jira app authentication and signed-in user access determine data visibility.
+- The Forge app declares read-only Jira scopes; exact scopes are selected from
+  the Jira fields and issue types used after configuration.
+- App-level Jira access is used only where it can preserve the signed-in user's
+  project permissions; no project is shown without permission.
+- Dashboard sharing and permission grants are Jira/Forge administrator
+  configuration, not application features.
+- Confluence is out of scope.
+- No standalone API contract is exposed.
+
 ## 10. Accessibility and UX
 
 - Use semantic HTML and accessible dashboard components.
@@ -399,6 +537,21 @@ The system must:
 - Never expose API credentials, internal stack traces, or raw sensitive
   payloads.
 - Log integration errors without logging credentials or PHI.
+
+Prototype decisions:
+
+- Jira requests use a finite timeout and at most two retries for transient
+  failures and HTTP 429 responses.
+- One dashboard load request is used for an initial read; concurrent cache
+  refresh locking is out of scope.
+- Cache or query failure displays `Data may be stale` with the last successful
+  refresh timestamp.
+- Data is not written or committed when a required Jira query is incomplete.
+- Logging is concise and must not contain issue bodies or sensitive fields.
+- Jira pagination is bounded by a documented maximum of 100 issues per request
+  and a total 5,000-case prototype limit.
+- Performance, load, and concurrency targets are out of scope for the prototype.
+- Formal API versioning and external API compatibility are out of scope.
 
 ## 12. User Scenarios
 
@@ -477,7 +630,8 @@ Not Run remain outside the pass-rate denominator.
    `No critical blockers`.
 8. Project/team, sprint, and approved category breakdowns do not
    double-count cases.
-9. Daily refresh behavior and release-to-date/30-day trend views are available.
+9. Dashboard-load refresh behavior and release-to-date/30-day trend views are
+   available.
 10. Jira permissions are respected and no PHI or individual performance ranking
     is displayed.
 

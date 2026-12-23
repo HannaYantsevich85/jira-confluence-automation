@@ -1,0 +1,18 @@
+modules:
+  "dashboards:widget":
+    - key: automation-metrics-dashboard
+      resource: dashboard-ui
+      resolver:
+        function: dashboard-resolver
+
+  function:
+    - key: dashboard-resolver
+      handler: src/index.handler
+
+resources:
+  - key: dashboard-ui
+    path: static/dashboard
+
+permissions:
+  scopes:
+    - read:jira-work

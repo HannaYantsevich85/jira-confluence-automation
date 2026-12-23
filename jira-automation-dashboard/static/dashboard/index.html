@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jira Automation Metrics</title>
+    <style>
+      :root {
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172b4d;
+        background: #f4f5f7;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      .shell { min-height: 100vh; }
+      header {
+        background: #fff;
+        border-bottom: 1px solid #dfe1e6;
+        padding: 18px 24px;
+      }
+      h1 { margin: 0; font-size: 20px; }
+      main { padding: 24px; }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      select, button {
+        min-height: 40px;
+        border: 1px solid #b3b9c4;
+        border-radius: 3px;
+        background: #fff;
+        color: #172b4d;
+        padding: 8px 12px;
+      }
+      button { background: #0c66e4; color: #fff; border: 0; cursor: pointer; }
+      .notice {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        background: #fff7d6;
+        border: 1px solid #f5cd47;
+        border-radius: 3px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .card, .panel {
+        background: #fff;
+        border: 1px solid #dfe1e6;
+        border-radius: 4px;
+        box-shadow: 0 1px 2px rgba(9, 30, 66, 0.08);
+      }
+      .card { min-height: 132px; padding: 16px; }
+      .card h2 { font-size: 13px; margin: 0 0 12px; color: #44546f; }
+      .value { font-size: 28px; font-weight: 700; color: #505f79; }
+      .muted { color: #626f86; font-size: 13px; margin-top: 8px; }
+      .panel { margin-top: 16px; padding: 16px; }
+      .panel h2 { margin: 0 0 16px; font-size: 16px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 10px; border-bottom: 1px solid #dfe1e6; }
+      th { background: #f7f8fa; color: #44546f; font-size: 12px; }
+      td { color: #626f86; }
+      @media (max-width: 900px) {
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 560px) {
+        main { padding: 16px; }
+        .kpis { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header><h1>Automation Metrics Dashboard</h1></header>
+      <main>
+        <div class="toolbar" aria-label="Dashboard filters">
+          <label>
+            Release
+            <select aria-label="Release">
+              <option>No release configured</option>
+            </select>
+          </label>
+          <label>
+            Project
+            <select aria-label="Project">
+              <option>No project configured</option>
+            </select>
+          </label>
+          <label>
+            Sprint
+            <select aria-label="Sprint">
+              <option>No sprint</option>
+            </select>
+          </label>
+          <button type="button" disabled>Refresh</button>
+        </div>
+
+        <div class="notice" role="status">
+          <strong>Configuration required</strong>
+          <span>Jira dashboard mappings and field configuration have not been implemented yet.</span>
+        </div>
+
+        <section class="kpis" aria-label="Key metrics">
+          <article class="card">
+            <h2>Automation coverage</h2>
+            <div class="value">Unknown</div>
+            <div class="muted">Eligible coverage and all-test ratio unavailable</div>
+          </article>
+          <article class="card">
+            <h2>CI pass rate</h2>
+            <div class="value">Unknown</div>
+            <div class="muted">Target not configured</div>
+          </article>
+          <article class="card">
+            <h2>Execution pace</h2>
+            <div class="value">Unknown</div>
+            <div class="muted">No configuration data</div>
+          </article>
+          <article class="card">
+            <h2>Critical release gate</h2>
+            <div class="value">Unknown</div>
+            <div class="muted">Configuration required</div>
+          </article>
+        </section>
+
+        <section class="panel" aria-labelledby="table-title">
+          <h2 id="table-title">Release / Team Comparison</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Release / Team</th>
+                <th>Eligible coverage</th>
+                <th>All-test ratio</th>
+                <th>CI pass rate</th>
+                <th>Execution pace</th>
+                <th>Critical gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6">No configured data available</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" aria-labelledby="trend-title">
+          <h2 id="trend-title">Trends</h2>
+          <p class="muted">Release-to-date and 30-day trend views are unavailable until Jira configuration is complete.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

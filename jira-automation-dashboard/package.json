@@ -1,0 +1,14 @@
+{
+  "name": "jira-automation-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only Jira automation metrics dashboard",
+  "scripts": {
+    "test": "node --test",
+    "preview": "node preview-server.mjs"
+  },
+  "dependencies": {
+    "@forge/resolver": "^1.7.1"
+  }
+}

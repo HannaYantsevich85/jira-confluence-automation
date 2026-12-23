@@ -19,6 +19,17 @@ task, code change, and generated artifact must follow it.
 - Do not introduce another framework or database without an approved
   specification and implementation plan.
 
+### Prototype Exception
+
+The Jira dashboard prototype is explicitly Forge-based. The React 18 + Vite,
+Node.js + Express, and PostgreSQL 15 requirements apply to standalone services
+only when those services are included in an approved implementation plan.
+
+The prototype must not add Express or PostgreSQL solely to reproduce features
+that Jira Forge Storage or direct read-only Jira queries can provide. This
+exception applies to the dashboard prototype only and does not change the
+constitution for later standalone service work.
+
 ## Architecture Principles
 
 - Separate concerns between presentation, API, domain/application logic, and
