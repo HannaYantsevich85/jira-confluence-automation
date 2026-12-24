@@ -63,13 +63,37 @@ consistent, verifiable results.
   **(Approach 3)**
 - [ ] Deduplicate all case-level calculations by Test Case ID while preserving
   separate execution records for run history and trends. **(Approach 3)**
-- [ ] Implement automation-eligible coverage as
-  `Automated / (Automated + Not automated)`; exclude “Not a candidate for
-  automation” from this denominator and compare this metric with the 99% target.
-  **(Approach 3)**
-- [ ] Implement the separate all-test ratio as `Automated / all in-scope test
-  cases`; include “Not a candidate for automation” in this denominator and do
-  not apply the 99% target to it. **(Approach 3)**
+- [ ] **Implement automation coverage and all-test ratio calculations**
+
+  **Acceptance criteria**
+  - Implement a pure `calculateCoverage(testCases)` function in
+    `jira-automation-dashboard/src/metrics/coverage.js` for an array of case
+    objects with `testCaseId` and `automationStatus` fields. Missing or invalid
+    field values must be handled as specified below.
+  - Deduplicate by `testCaseId` before counting. Repeated IDs with the same
+    status count once; conflicting statuses for an ID are surfaced as a data
+    issue and are not counted as automated or as eligible.
+  - Calculate eligible coverage as
+    `Automated / (Automated + Not automated)`. Exclude
+    `Not a candidate for automation` and cases with missing or unrecognized
+    status from this denominator.
+  - Calculate the all-test ratio as `Automated / all unique in-scope cases`;
+    include `Not a candidate for automation` and cases with missing or
+    unrecognized status in this denominator, but never infer that they are
+    automated.
+  - Return `eligible` with `automated`, `notAutomated`, `denominator`, `ratio`,
+    and `meetsTarget`; return `allTests` with `automated`, `denominator`, and
+    `ratio`. Ratios are numeric values from 0 to 1, or `null` when the
+    denominator is zero. `meetsTarget` compares eligible coverage against 0.99
+    and is `null` when its denominator is zero.
+  - Return `dataIssues` for missing IDs, missing/unrecognized statuses, and
+    conflicting duplicate statuses. Cases without a usable ID are excluded
+    from both denominators.
+  - Add focused Node.js unit tests covering all three known statuses, repeated
+    IDs, conflicting duplicates, invalid/missing values, zero denominators,
+    and values below, at, and above the 99% target.
+  - Keep the function independent of Forge, Jira queries, UI formatting, and
+    tenant-specific field IDs; run the repository test command successfully.
 - [ ] Implement CI-only pass rate as `Pass / (Pass + Fail + Flaky)`; exclude
   manual runs, Blocked, and Not Run, report Flaky separately, and show
   “Target not configured” until an approved target exists. **(Approach 3)**
