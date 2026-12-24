@@ -216,8 +216,24 @@ consistent, verifiable results.
 
 ## Documentation
 
-- [ ] Document local prerequisites, supported Node.js setup, Forge app
-  commands, and how to run builds and tests.
+- [ ] **Document local development setup and commands**
+
+  **Acceptance criteria**
+  - Update `jira-automation-dashboard/README.md` with a complete local setup
+    guide for macOS, Linux, and Windows.
+  - State the supported Node.js runtime (Node 24 or a supported 26.x release),
+    the reason it is required, and a link or command for selecting/activating it.
+  - Document installation, build, test, and local preview commands using only
+    package scripts or tools declared by this repository.
+  - Include any required Forge CLI installation/authentication steps and the
+    `manifest.yml` validation or deployment command if Forge tooling is available
+    locally.
+  - Document environment prerequisites and expected repository working directory
+    so a new developer can start from a clean checkout.
+  - Add concise troubleshooting guidance for Node version mismatch, missing
+    dependencies, Forge authentication failure, and local preview port conflicts.
+  - Verify every documented command against the repository; commands that cannot
+    be supported must be omitted or clearly marked as not yet available.
 - [ ] Document required Jira configuration: projects, Fix Versions, issue
   types, Test Case ID, field mappings, allowed values, and access requirements.
 - [ ] Document each metric formula, denominator, exclusions, target behavior,
